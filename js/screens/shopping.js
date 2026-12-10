@@ -12,6 +12,7 @@ function renderShopping() {
 
   return `
     <header class="page-header"><h1>買い物リスト</h1></header>
+    ${renderTabTip('shopping')}
     <form class="shopping-add" id="shopping-form">
       <input class="text-input" id="shopping-input" placeholder="買うものを入力（例：牛乳）" autocomplete="off">
       <button class="primary-button small" type="submit">追加</button>

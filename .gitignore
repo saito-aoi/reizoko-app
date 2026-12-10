@@ -1,0 +1,15 @@
+# GitHub にアップロードするのは css・js・docs・index.html・README.md（と、この .gitignore）だけ
+# まず全部を対象外にしてから、アップロードするものだけを戻す
+/*
+!/css/
+!/js/
+!/docs/
+!/index.html
+!/README.md
+!/.gitignore
+
+# 念のため、名前でも対象外にしておく（上の設定だけでも入りません）
+claude_code_prompt.md
+next_tasks.md
+*backup*/
+.claude/

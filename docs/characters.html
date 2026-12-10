@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>キャラクター一覧（確認用）</title>
+  <!-- 確認用のページ：アプリの js/constants.js（名前・レア度）と js/charArt.js（絵）をそのまま使って、30体を大きく並べる -->
+  <style>
+    :root {
+      --bg: #F2F3EF; --surface: #FBFCFA; --surface-2: #E8EBE5; --text: #191E1B; --sub: #545B56;
+      --n-bg: #E8EBE5; --n-text: #3A403C; --r-bg: #E1EEF8; --r-text: #1D649B; --sr-bg: #FFF1C2; --sr-text: #6E5200;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111412; --surface: #1B1F1D; --surface-2: #262B28; --text: #E6EAE7; --sub: #A6AEA9;
+        --n-bg: #2E3430; --n-text: #E6EAE7; --r-bg: #1B2C3A; --r-text: #A2CDF2; --sr-bg: #3A3010; --sr-text: #F5D77A;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text); font-family: "Noto Sans JP", -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    h2 { font-size: 18px; margin: 32px 0 12px; }
+    p { color: var(--sub); margin: 0 0 8px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .stages { display: flex; align-items: flex-end; gap: 4px; }
+    .name { font-weight: 800; font-size: 18px; }
+    .meta { font-size: 12px; color: var(--sub); }
+    .desc { font-size: 13px; color: var(--sub); line-height: 1.5; }
+    .badge { display: inline-block; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 22px; }
+    .rarity-normal { background: var(--n-bg); color: var(--n-text); }
+    .rarity-rare { background: var(--r-bg); color: var(--r-text); }
+    .rarity-super { background: var(--sr-bg); color: var(--sr-text); }
+    .rarity-legend { background: linear-gradient(90deg, #C9F2E9, #D9D2FF, #FFD6EC); color: #3B2A55; }
+    .shadow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+    .shadow-cell { background: var(--surface); border-radius: 16px; padding: 8px; text-align: center; font-size: 12px; color: var(--sub); }
+    .shadow-cell svg { filter: brightness(0); opacity: 0.75; display: block; margin: 0 auto; }
+    @media (prefers-color-scheme: dark) { .shadow-cell svg { filter: brightness(0) invert(1); } }
+    table { border-collapse: collapse; font-size: 13px; }
+    td, th { padding: 4px 10px; text-align: left; }
+    th { color: var(--sub); }
+  </style>
+</head>
+<body>
+  <h1>キャラクター一覧（全30種類）</h1>
+  <p>アプリと同じデータ（js/constants.js）と絵（js/charArt.js）で描いています。左から ちび → こども → おとな。</p>
+  <div id="summary"></div>
+  <div id="list"></div>
+  <h2>影（シルエット）だけで見る</h2>
+  <p>図鑑で「まだ持っていないキャラ」に出る影です。影だけでもどのキャラかわかるように、体の形を作り分けています。</p>
+  <div class="shadow-grid" id="shadows"></div>
+
+  <script src="../js/constants.js"></script>
+  <script src="../js/htmlUtils.js"></script>
+  <script src="../js/charArt.js"></script>
+  <script>
+    // レア度の名前
+    const rarityOf = key => GACHA_RARITIES.find(r => r.key === key);
+
+    // レア度ごとの数と、体の形ごとの数（同じ形は3体まで）
+    const rarityCounts = GACHA_RARITIES.map(r => `${r.label} ${CHARACTERS.filter(c => c.rarity === r.key).length}体`).join('／');
+    const shapeCounts = Object.keys(CHARACTER_SHAPES)
+      .map(key => `${CHARACTER_SHAPES[key]} ${CHARACTERS.filter(c => c.shape === key).length}`)
+      .join('、');
+    document.getElementById('summary').innerHTML = `<p>${rarityCounts}</p><p>体の形：${shapeCounts}</p>`;
+
+    // テーマごとに並べる
+    document.getElementById('list').innerHTML = CHARACTER_THEMES.map(theme => `
+      <h2>${theme.label}</h2>
+      <div class="grid">
+        ${CHARACTERS.filter(c => c.theme === theme.key).map(c => `
+          <div class="card">
+            <div class="stages">
+              ${renderCharacterSvg(c.id, { stage: 'chibi', size: 56 })}
+              ${renderCharacterSvg(c.id, { stage: 'kodomo', size: 72 })}
+              ${renderCharacterSvg(c.id, { stage: 'otona', size: 140 })}
+            </div>
+            <span class="badge rarity-${c.rarity}">${rarityOf(c.rarity).label}</span>
+            <div class="name">${escapeHtml(c.name)}</div>
+            <div class="meta">体の形：${CHARACTER_SHAPES[c.shape]}・色 ${c.color}</div>
+            <div class="desc">${escapeHtml(c.description)}</div>
+          </div>`).join('')}
+      </div>`).join('');
+
+    // 影だけの一覧
+    document.getElementById('shadows').innerHTML = CHARACTERS.map(c => `
+      <div class="shadow-cell">${renderCharacterSvg(c.id, { size: 80, label: c.name })}${escapeHtml(c.name)}</div>`).join('');
+  </script>
+</body>
+</html>

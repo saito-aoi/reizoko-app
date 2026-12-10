@@ -17,9 +17,18 @@ function renderRecord() {
 
   const isReview = recordSection === 'review';
   const section = RECORD_SECTIONS.find(s => s.key === recordSection) || RECORD_SECTIONS[0];
+  // 使い切った・捨てた記録が1件もない（はじめて使う）ときは、「この調子！」ではなく、記録のため方を出す
+  const hasRecords = items.some(item => item.status !== STATUS.active);
   let body;
   if (recordSection === 'chars') body = renderCharDexSection();
-  else {
+  else if (!hasRecords) {
+    body = renderEmptyState({
+      emoji: '📒',
+      title: 'まだ記録がありません',
+      text: '食材を「使い切った」「捨てた」にすると、使い切った金額や捨てた金額が月ごとにたまります。',
+      button: { label: '冷蔵庫を見る', action: 'go-home' }
+    });
+  } else {
     body = `
       ${renderWasteHero(items, monthName)}
       ${renderUsedVsWasted(items, recordMonth, monthName)}
@@ -36,13 +45,14 @@ function renderRecord() {
         <div class="text-sub small">記録・図鑑</div>
         <h1 class="with-help">${isReview ? `${formatMonthLabel(recordMonth)}のふりかえり` : section.label}${renderHelpButton(isReview ? 'waste' : 'gacha', 'ルールブック')}</h1>
       </div>
-      ${isReview ? `
+      ${isReview && hasRecords ? `
         <div class="month-switch">
           <button data-action="record-month" data-step="-1" aria-label="前の月">${icon('chevron-left')}</button>
           <span>${formatMonthLabel(recordMonth)}</span>
           <button data-action="record-month" data-step="1" aria-label="次の月" ${recordMonth >= thisMonth ? 'disabled' : ''}>${icon('chevron-right')}</button>
         </div>` : ''}
     </header>
+    ${renderTabTip('record')}
     ${renderRecordTabs()}
     ${body}
     <div class="sample-data-footer">
@@ -239,6 +249,7 @@ ACTIONS['confirm-load-sample'] = data => {
   navigate('#home');
   showToast(`サンプルデータ「${kind.label}」を入れました`);
   if (kind.key === 'pinch') setTimeout(maybeShowWasteIntro, 600);
+  if (kind.key === 'empty') setTimeout(startTutorial, 400);   // 「はじめて使う状態」は、チュートリアルから始める（tutorial.js）
 };
 
 // 月の切り替え（未来の月には進めない）

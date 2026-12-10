@@ -25,6 +25,16 @@ function renderHome() {
   const expired = getExpiredItems(stock);
   const soon = getSoonItems(stock);
 
+  // まだ何も記録がない（はじめて使う）ときは、¥0 や 0日 の数字を並べず、次にすること（登録）だけを大きく出す
+  //   チュートリアルの 3. では、見本の「もうすぐムダになる食材」カードも出す
+  if (items.length === 0) {
+    return `
+      ${renderHomeHeader()}
+      ${renderSoonCard(expired, soon)}
+      <div id="home-list">${renderHomeList(stock)}</div>
+      ${renderHomePetCard()}`;
+  }
+
   return `
     ${renderHomeHeader()}
     ${renderHomePetCard()}
@@ -135,7 +145,7 @@ const SOON_CARD_LIMIT = 2;
 // 5. 「もうすぐムダになる食材」カード
 //   「期限切れ」と「もうすぐ期限」の見出しで分け、それぞれ期限が近い順に2件まで表示する
 function renderSoonCard(expired, soon) {
-  if (expired.length === 0 && soon.length === 0) return '';
+  if (expired.length === 0 && soon.length === 0) return isTutorialShowingSoonCard() ? renderSoonCardSample() : '';
   const shown = [...expired.slice(0, SOON_CARD_LIMIT), ...soon.slice(0, SOON_CARD_LIMIT)];
   const ids = shown.map(item => item.id).join(',');
 
@@ -145,6 +155,16 @@ function renderSoonCard(expired, soon) {
       ${renderSoonGroup('expired', '期限切れ', expired)}
       ${renderSoonGroup('soon', `もうすぐ期限（${SOON_DAYS}日以内）`, soon)}
       <button class="primary-button wide with-icon" data-action="recipe-from-soon" data-ids="${ids}">${icon('chef-hat', 18)}この食材でレシピを探す</button>
+    </section>`;
+}
+
+// チュートリアルで見せる、中身が空の「もうすぐムダになる食材」カード（期限が近い食材がないとき）
+function renderSoonCardSample() {
+  return `
+    <section class="soon-card">
+      <div class="soon-title">${icon('clock', 18)}<span>もうすぐムダになる食材</span></div>
+      <p class="hint-text">今はありません。期限まで${SOON_DAYS}日以内になった食材が、ここに出ます</p>
+      <button class="primary-button wide with-icon" disabled>${icon('chef-hat', 18)}この食材でレシピを探す</button>
     </section>`;
 }
 

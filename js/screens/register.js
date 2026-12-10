@@ -120,6 +120,7 @@ function renderRegisterSheet() {
       <h2>食材を登録</h2>
       <button class="close-button" data-action="close-sheet" aria-label="閉じる">${icon('x', 22)}</button>
     </div>
+    ${renderTutorialSheetHint()}
     <div class="segmented">
       <button class="segment ${form.mode === 'icon' ? 'active' : ''}" data-action="register-mode" data-value="icon">${icon('layout-grid', 18)}アイコンで選ぶ</button>
       <button class="segment ${form.mode === 'receipt' ? 'active' : ''}" data-action="register-mode" data-value="receipt">${icon('receipt', 18)}レシートで読み取る</button>
@@ -184,7 +185,7 @@ function renderReceiptConfirm() {
     <div class="field-label">読み取った行 <span class="text-sub">名前をタップすると直せます</span></div>
     <div class="receipt-list">${rows.map(renderReceiptRow).join('')}</div>
     ${registerForm.error ? `<div class="form-error">${escapeHtml(registerForm.error)}</div>` : ''}
-    <button class="primary-button wide" data-action="receipt-submit" ${count === 0 ? 'disabled' : ''}>${count}件を冷蔵庫に追加</button>
+    <button class="primary-button wide" data-action="receipt-submit" ${count === 0 ? 'disabled' : ''}>${count}件を冷蔵庫に登録</button>
     <button class="link-button receipt-retry" data-action="receipt-retry">別のレシートを読み取る</button>`;
 }
 
@@ -251,7 +252,7 @@ function updateReceiptProgress() {
   if (fill) fill.style.width = percent + '%';
 }
 
-// 確認画面のチェックした行を、冷蔵庫に追加する
+// 確認画面のチェックした行を、冷蔵庫に登録する
 function submitReceiptRows() {
   const form = registerForm;
   const rows = form.receipt.rows.filter(row => row.checked);
@@ -265,10 +266,11 @@ function submitReceiptRows() {
     rerenderRegister(false);
     return;
   }
-  rows.forEach(row => addItem(receiptRowToItem(row)));
+  const added = rows.map(row => addItem(receiptRowToItem(row)));
+  if (added.length > 0) tutorialNotify('item-added', added[0].id);   // チュートリアル中なら次のステップへ（tutorial.js）
   closeSheet();
   renderApp();
-  showToast(`${rows.length}件を冷蔵庫に追加しました`);
+  showToast(`${rows.length}件を冷蔵庫に登録しました`);
 }
 
 // 確認画面の行を ID で探す
@@ -298,7 +300,7 @@ function renderFoodChoices() {
   return `${newFoodButton}${renderFoodGrid()}`;
 }
 
-// 選んだ食材：絵文字・名前・今の期限と「冷蔵庫に追加」。リストにない食材はジャンルを選ぶ
+// 選んだ食材：絵文字・名前・今の期限と「冷蔵庫に登録」。リストにない食材はジャンルを選ぶ
 function renderSelectedFood() {
   const form = registerForm;
   const category = form.food ? form.food.category : form.category;
@@ -323,7 +325,7 @@ function renderSelectedFood() {
             <button class="chip ${form.category === c ? 'active' : ''}" data-action="register-category" data-value="${c}">${CATEGORY_EMOJI[c]} ${c}</button>`).join('')}
         </div>` : ''}
       ${form.error ? `<div class="form-error">${form.error}</div>` : ''}
-      <button class="primary-button wide" data-action="register-submit" ${form.custom && !form.category ? 'disabled' : ''}>冷蔵庫に追加</button>
+      <button class="primary-button wide" data-action="register-submit" ${form.custom && !form.category ? 'disabled' : ''}>冷蔵庫に登録</button>
       <button class="details-toggle" data-action="register-toggle-details" aria-expanded="${form.detailsOpen}">
         ${icon('chevron-right', 16)}詳しく入力（任意）<span class="text-sub small">保存場所・期限・数量・価格・メモ</span>
       </button>
@@ -399,7 +401,7 @@ function renderFoodGrid() {
 
 // ---- 登録する ----
 
-// 入力内容を確かめて、冷蔵庫に追加する
+// 入力内容を確かめて、冷蔵庫に登録する
 function submitRegisterForm() {
   const form = registerForm;
   const name = form.name.trim();
@@ -419,7 +421,7 @@ function submitRegisterForm() {
     return;
   }
 
-  addItem({
+  const added = addItem({
     name: name,
     emoji: form.food ? form.food.emoji : CATEGORY_EMOJI[category],
     category: category,
@@ -433,11 +435,12 @@ function submitRegisterForm() {
   });
   // 買い物リストから開いたときは、その項目をリストから消す
   if (form.shoppingId) deleteShoppingItem(form.shoppingId);
+  tutorialNotify('item-added', added.id);   // チュートリアル中なら次のステップへ（tutorial.js）
   closeSheet();
   renderApp();
   showToast(form.shoppingId
-    ? `${name}を冷蔵庫に追加しました（買い物リストから外しました）`
-    : `${name}を冷蔵庫に追加しました`);
+    ? `${name}を冷蔵庫に登録しました（買い物リストから外しました）`
+    : `${name}を冷蔵庫に登録しました`);
 }
 
 // ---- ボタンと入力の動き ----

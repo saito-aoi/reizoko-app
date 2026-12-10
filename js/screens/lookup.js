@@ -35,6 +35,7 @@ function renderLookup() {
       <h1>調べる</h1>
       <p class="page-lead">食材の切り方や日持ちを、Google ですぐに調べられます</p>
     </header>
+    ${renderTabTip('lookup')}
 
     <div class="field-label">1. 食材を選ぶ</div>
     <input class="text-input" id="lookup-food" data-input="lookup-food" autocomplete="off"

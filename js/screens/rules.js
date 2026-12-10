@@ -29,6 +29,7 @@ function renderRules(openKey) {
       <h1>ルールブック</h1>
       <span></span>
     </header>
+    <button class="outline-button wide with-icon tutorial-replay" data-action="tutorial-replay">${icon('circle-help', 18)}チュートリアルをもう一度見る</button>
     <p class="rules-lead">アプリのルールをまとめました。見たい章をタップすると開きます。</p>
     <div class="rules-list">
       ${RULE_CHAPTERS.map((chapter, i) => `
@@ -60,16 +61,17 @@ function renderRulesBasics() {
   const milk = FOOD_MASTER.find(food => food.name === '牛乳');
   return `
     <ol class="rule-steps">
-      <li><strong>登録</strong>：ホームの「＋登録」で食材を選ぶと、期限が自動で入ります。そのまま「冷蔵庫に追加」を押せば登録できます。</li>
+      <li><strong>登録</strong>：ホームの「＋登録」で食材を選ぶと、期限が自動で入ります。そのまま「冷蔵庫に登録」を押せば登録できます。</li>
       <li><strong>使い切った</strong>：食べ終わったら、一覧の ✓ か、詳細の「使い切った」。</li>
       <li><strong>捨てた</strong>：一覧の 🗑 か、詳細の「捨てた」。捨てる理由を選んでから「それでも捨てる」。</li>
     </ol>
     <ul class="rule-list">
       <li>保存場所・期限・数量・価格・メモを変えたいときは、登録の「詳しく入力（任意）」を開きます。</li>
       <li>価格を入れなかったときは、目安の値段を使います（例：${milk ? `${milk.name} ¥${formatPrice(milk.price)}` : ''}）。リストにない食材は、ジャンルごとの目安の値段です。</li>
-      <li>リストにない食材は、名前を入れて「＋新しい食材として登録」を押し、ジャンルを選ぶだけで追加できます。</li>
+      <li>リストにない食材は、名前を入れて「＋新しい食材として登録」を押し、ジャンルを選ぶだけで登録できます。</li>
       <li>「レシートで読み取る」では、写真から食材と価格をまとめて登録できます。写真は外に送らず、この端末の中だけで読み取ります（初回だけ、文字データのダウンロードにネット接続が必要です）。</li>
       <li>まちがえて押しても、下に出るお知らせの「元に戻す」で取り消せます。</li>
+      <li>はじめて使うときは、操作しながら覚えるチュートリアル（${TUTORIAL_STEP_COUNT}ステップ）が出ます。右上の「スキップ」か Esc キーでいつでもやめられ、このページの一番上のボタンからもう一度見られます。</li>
       <li>レシピ検索と「調べる」は、外のサイト（レシピサイト・Google）の検索結果を新しいタブで開きます。</li>
     </ul>
     ${ruleTable(CATEGORIES.map(c => [`${CATEGORY_EMOJI[c]} ${c}`, `¥${formatPrice(CATEGORY_PRICE[c])}`]), ['ジャンル', '目安の値段（リストにない食材）'])}`;
@@ -185,9 +187,10 @@ function renderRulesGacha() {
     <h3>チケットのもらい方</h3>
     <ul class="rule-list">
       <li>はじめて使うときに ${r.welcome}枚プレゼント（最初のパートナーを決めるため）。</li>
+      <li>チュートリアルの最後でチケットが0枚のときは、1回だけ ${r.tutorial}枚（はじめてのチケットが残っていれば、それを使います）。</li>
       <li>パートナーが${stageNames}になったときに1枚ずつ。</li>
       <li>おとなになったあとも、成長ポイント${r.afterOtonaEvery}ごとに1枚。</li>
-      <li>チケットはパートナーの成長でだけもらえます。お金や課金はありません。捨ててもチケットは減りません。</li>
+      <li>このほかは、チケットはパートナーの成長でだけもらえます。お金や課金はありません。捨ててもチケットは減りません。</li>
     </ul>
     <h3>出てくるキャラの割合</h3>
     ${ruleTable(GACHA_RARITIES.map(rarity => {

@@ -65,7 +65,9 @@ function renderCharDexSection() {
       </div>
     </div>
     ${renderShardCard()}
-    <p class="hint-text with-help">ガチャで出たキャラが登録されます ${renderHelpButton('gacha', 'ガチャと図鑑のルール')}</p>
+    <p class="hint-text with-help">${met === 0
+      ? 'まだキャラがいません。上の「ガチャ」を引くと、ここに登録されます'
+      : 'ガチャで出たキャラが登録されます'} ${renderHelpButton('gacha', 'ガチャと図鑑のルール')}</p>
     ${CHARACTER_THEMES.map(theme => {
       const list = CHARACTERS.filter(c => c.theme === theme.key);
       const themeMet = list.filter(c => dex[c.id]).length;

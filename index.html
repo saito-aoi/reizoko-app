@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#F2F3EF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121513" media="(prefers-color-scheme: dark)">
   <title>冷蔵庫の中身</title>
-  <!-- 文字：日本語は Noto Sans JP、数字は Inter（読み込めないときはシステムの文字で表示される） -->
+  <!-- 文字：日本語は Noto Sans JP、数字は Inter、チュートリアルの吹き出しだけ手書き風の Klee One（読み込めないときはシステムの文字で表示される） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=Klee+One:wght@400;600&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -28,7 +28,7 @@
 
   <!-- 下から出るシート -->
   <div class="sheet-backdrop" id="sheet-backdrop" hidden>
-    <div class="sheet" id="sheet"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="シート"></div>
   </div>
 
   <!-- 「元に戻す」付きのお知らせ -->
@@ -64,6 +64,7 @@
   <script src="js/screens/gacha.js"></script>
   <script src="js/screens/collection.js"></script>
   <script src="js/screens/rules.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

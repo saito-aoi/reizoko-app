@@ -14,7 +14,9 @@ const STORAGE_KEYS = {
   pet: 'fridge.pet',                 // パートナー（育成キャラ）
   petAlbum: 'fridge.petAlbum',       // 思い出アルバム（旅立ったパートナー・難易度の変更）
   charDex: 'fridge.charDex',         // キャラクター図鑑（持っているキャラ → 初めて出会った日・育てた記録）
-  gacha: 'fridge.gacha'              // ガチャ（チケット・かけらの数）
+  gacha: 'fridge.gacha',             // ガチャ（チケット・かけらの数）
+  tutorial: 'fridge.tutorial',       // チュートリアル（最後まで見たか・スキップしたか）
+  tips: 'fridge.tips'                // タブごとのひとことヒント（× で閉じたもの）
 };
 
 // 保存データの形のバージョン。項目を増やしたら数字を上げて、storage.js の変換処理を足す
@@ -135,6 +137,7 @@ const PET_STAGES = [
 //   捨てたときにチケットは減らさない（体力が減るだけ）
 const GACHA_TICKET_RULES = {
   welcome: 1,                             // はじめて使うときだけプレゼント（最初のパートナーを決めるため）
+  tutorial: 1,                            // チュートリアルの最後で、チケットが0枚のときに1回だけ渡す枚数（はじめてのチケットが残っていれば、それを使う）
   stageTickets: { kodomo: 1, otona: 1 },  // パートナーがその段階になったときにもらえる枚数
   afterOtonaEvery: 80                     // おとなになったあとも、成長ポイントこの数ごとに1枚
 };

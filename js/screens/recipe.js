@@ -41,7 +41,8 @@ function renderRecipe() {
   if (!recipeState) recipeState = createRecipeState(activeItems);
 
   return `
-    <header class="page-header"><h1>レシピを探す</h1></header>
+    <header class="page-header"><h1>レシピ検索</h1></header>
+    ${renderTabTip('recipe')}
     <div class="field-label">冷蔵庫の食材から選ぶ <span class="text-sub">期限が近い順</span></div>
     ${renderRecipeChips(activeItems)}
 

@@ -1755,3 +1755,119 @@ h1.with-help .help-button { color: var(--sub); }
   button:active:not(:disabled), [role="button"]:active { transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* =============================================
+   チュートリアル（tutorial.js）とタブごとのひとことヒント
+   ・示す部分以外を暗くし、示す部分は丸く切り抜く（大きな影で周りを暗くする）
+   ・吹き出しは手書き風の Klee One（読み込めなければシステムの字体）
+   ・重なり：シート（20）より上、お知らせ（30）・全画面の演出（40〜50）より下
+   ============================================= */
+.round-button, .month-switch button { flex-shrink: 0; }   /* スマホの幅でも 44px より小さくしない */
+.home-header > div:first-child { min-width: 0; }
+
+.tutorial-layer { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+.tutorial-layer.is-hidden .tutorial-dim,
+.tutorial-layer.is-hidden .tutorial-spot,
+.tutorial-layer.is-hidden .tutorial-bubble { display: none; }
+.tutorial-dim { position: absolute; inset: 0; background: rgba(10, 12, 11, 0.62); }
+.tutorial-dim[hidden], .tutorial-spot[hidden], .tutorial-bubble[hidden] { display: none; }
+.tutorial-spot {
+  position: fixed;
+  box-shadow: 0 0 0 200vmax rgba(10, 12, 11, 0.62), 0 0 0 3px var(--primary) inset;
+  transition: left var(--dur-slow) var(--ease-out), top var(--dur-slow) var(--ease-out),
+              width var(--dur-slow) var(--ease-out), height var(--dur-slow) var(--ease-out);
+}
+.tutorial-skip {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+  right: max(var(--space-3), calc((100vw - var(--app-width)) / 2 + var(--space-3)));
+  min-height: var(--tap); padding: 0 var(--space-4);
+  border: none; border-radius: var(--r-pill);
+  background: var(--surface); color: var(--text);
+  font-size: var(--fs-sm); font-weight: 700;
+  box-shadow: var(--shadow-float);
+  pointer-events: auto;
+}
+.tutorial-bubble {
+  position: fixed;
+  pointer-events: auto;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--r-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-float);
+  font-family: "Klee One", var(--font);
+  animation: tutorial-pop var(--dur-slow) var(--ease-spring);
+}
+.tutorial-bubble.is-center {
+  left: 50% !important; top: 50% !important; bottom: auto !important;
+  width: min(340px, calc(100vw - 32px)) !important;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  animation: none;
+}
+/* 吹き出しのしっぽ（示す部分のほうを向く） */
+.tutorial-bubble.is-below::before, .tutorial-bubble.is-above::before {
+  content: ''; position: absolute; left: var(--arrow-x, 50%);
+  width: 14px; height: 14px; margin-left: -7px;
+  background: var(--surface); transform: rotate(45deg);
+}
+.tutorial-bubble.is-below::before { top: -6px; }
+.tutorial-bubble.is-above::before { bottom: -6px; }
+.tutorial-progress {
+  display: inline-block;
+  font-family: var(--font); font-size: var(--fs-xs); font-weight: 700;
+  color: var(--primary-text); background: var(--primary-soft);
+  border-radius: var(--r-pill); padding: 2px var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.tutorial-welcome-emoji { font-size: 48px; line-height: 1; margin-bottom: var(--space-2); }
+.tutorial-text { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.6; }
+.tutorial-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-3); }
+.tutorial-bubble.is-center .tutorial-buttons { flex-direction: column; align-items: stretch; }
+@keyframes tutorial-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+/* 登録シートの中のヒント（1. のステップ） */
+.tutorial-sheet-hint {
+  display: flex; align-items: center; gap: var(--space-3);
+  background: var(--primary-soft); color: var(--text);
+  border-radius: var(--r-md); padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.tutorial-sheet-hint .tutorial-progress { margin: 0; background: var(--surface); flex-shrink: 0; }
+.tutorial-sheet-hint .tutorial-text { font-family: "Klee One", var(--font); font-size: var(--fs-md); }
+
+/* ルールブックの「チュートリアルをもう一度見る」 */
+.tutorial-replay { margin-bottom: var(--space-3); }
+
+/* タブごとのひとことヒント（1行・× で閉じる） */
+.tab-tip {
+  display: flex; align-items: center; gap: var(--space-2);
+  background: var(--primary-soft); color: var(--text);
+  border-radius: var(--r-md);
+  padding: 0 0 0 var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-sm);
+}
+.tab-tip-icon { color: var(--primary-text); display: inline-flex; flex-shrink: 0; }
+.tab-tip-text { flex: 1; min-width: 0; padding: var(--space-2) 0; }
+.tab-tip-close {
+  flex-shrink: 0; width: var(--tap); height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: none; color: var(--sub); border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-spot { transition: none; }
+  .tutorial-bubble { animation: none; }
+}
+/* スマホの幅（375px 前後）で重ならないように */
+.header-buttons .primary-button { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 400px) {
+  .home-header h1 { font-size: var(--fs-lg); }   /* 「冷蔵庫の中身」が2行に折れないように */
+}
+/* 食材の行：名前と期限が並びきらないときは、期限を次の行に回す（名前が消えないように） */
+.item-title { flex-wrap: wrap; row-gap: 2px; }
+.item-title .item-name { flex: 1 1 6em; min-width: 0; }
+.item-title .days-label { white-space: nowrap; }/* はじめて使うときのホーム：空の表示とパートナーのカードの間をあける */
+#home-list + .pet-card { margin-top: var(--space-3); }

@@ -104,7 +104,12 @@ ACTIONS['draw-gacha'] = () => {
     showToast('チケットがありません。パートナーを育てると、もらえます');
     return;
   }
-  playGachaEffect(result, { onClose: () => renderApp() });
+  playGachaEffect(result, {
+    onClose: () => {
+      renderApp();
+      tutorialNotify('gacha-closed');   // チュートリアル中なら最後の説明へ（tutorial.js）
+    }
+  });
 };
 
 ACTIONS['open-exchange'] = () => {

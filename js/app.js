@@ -101,6 +101,7 @@ function renderApp() {
   document.querySelectorAll('.tab').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === tab);
   });
+  afterRenderTutorial();          // チュートリアル中なら、示す部分の位置を合わせ直す（tutorial.js）
 }
 
 // 下のタブ
@@ -221,6 +222,11 @@ function checkGameProgress() {
 }
 
 fillStaticIcons(); // 下のタブのアイコン
+const isFirstLaunch = hasNoSavedData();   // 保存データが何もない ＝ はじめて開いた（チケットなどを作る前に調べる）
 const openingGameEvents = checkGameProgress();
 renderApp();
-playOpeningEffects(openingGameEvents); // その日最初に開いたとき：廃棄が多い（レベル2）なら全画面の演出、最高記録を更新していたら紙吹雪、パートナーの変化
+if (isFirstLaunch && !loadTutorialState().status) {
+  startTutorial();                       // はじめて開いたときだけ、チュートリアルを自動で出す（tutorial.js）
+} else {
+  playOpeningEffects(openingGameEvents); // その日最初に開いたとき：廃棄が多い（レベル2）なら全画面の演出、最高記録を更新していたら紙吹雪、パートナーの変化
+}
