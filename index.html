@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F2F3EF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121513" media="(prefers-color-scheme: dark)">
+  <title>冷蔵庫の中身</title>
+  <!-- 文字：日本語は Noto Sans JP、数字は Inter（読み込めないときはシステムの文字で表示される） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 画面の中身は app.js が書きこむ -->
+  <main class="app" id="screen"></main>
+
+  <!-- 下のタブ（浮いたガラスのピル型）。アイコンは icons.js が data-icon に入れる -->
+  <nav class="tabbar" aria-label="画面の切り替え">
+    <button class="tab" data-action="tab" data-tab="home"><span class="tab-icon" data-icon="refrigerator"></span>冷蔵庫</button>
+    <button class="tab" data-action="tab" data-tab="recipe"><span class="tab-icon" data-icon="chef-hat"></span>レシピ検索</button>
+    <button class="tab" data-action="tab" data-tab="lookup"><span class="tab-icon" data-icon="book-open"></span>調べる</button>
+    <button class="tab" data-action="tab" data-tab="shopping"><span class="tab-icon" data-icon="shopping-cart"></span>買い物</button>
+    <button class="tab" data-action="tab" data-tab="record"><span class="tab-icon" data-icon="chart-column"></span>記録・図鑑</button>
+  </nav>
+
+  <!-- 下から出るシート -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden>
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <!-- 「元に戻す」付きのお知らせ -->
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- 読み込む順番が大事：先に読んだファイルの関数や値をあとのファイルで使う -->
+  <script src="js/constants.js"></script>
+  <script src="js/dateUtils.js"></script>
+  <script src="js/htmlUtils.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/foodMaster.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/sampleData.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/receipt.js"></script>
+  <script src="js/charArt.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/pet.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/itemActions.js"></script>
+  <script src="js/screens/home.js"></script>
+  <script src="js/screens/detail.js"></script>
+  <script src="js/screens/register.js"></script>
+  <script src="js/screens/discardSheet.js"></script>
+  <script src="js/screens/recipe.js"></script>
+  <script src="js/screens/lookup.js"></script>
+  <script src="js/screens/record.js"></script>
+  <script src="js/screens/shopping.js"></script>
+  <script src="js/screens/pet.js"></script>
+  <script src="js/screens/gacha.js"></script>
+  <script src="js/screens/collection.js"></script>
+  <script src="js/screens/rules.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
