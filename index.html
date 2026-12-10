@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=Klee+One:wght@400;600&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <!-- 画面の中身は app.js が書きこむ -->
@@ -35,36 +35,37 @@
   <div class="toast" id="toast" hidden></div>
 
   <!-- 読み込む順番が大事：先に読んだファイルの関数や値をあとのファイルで使う -->
-  <script src="js/constants.js"></script>
-  <script src="js/dateUtils.js"></script>
-  <script src="js/htmlUtils.js"></script>
-  <script src="js/icons.js"></script>
-  <script src="js/foodMaster.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/stats.js"></script>
-  <script src="js/sampleData.js"></script>
-  <script src="js/actions.js"></script>
-  <script src="js/toast.js"></script>
-  <script src="js/effects.js"></script>
-  <script src="js/receipt.js"></script>
-  <script src="js/charArt.js"></script>
-  <script src="js/game.js"></script>
-  <script src="js/pet.js"></script>
-  <script src="js/sheet.js"></script>
-  <script src="js/itemActions.js"></script>
-  <script src="js/screens/home.js"></script>
-  <script src="js/screens/detail.js"></script>
-  <script src="js/screens/register.js"></script>
-  <script src="js/screens/discardSheet.js"></script>
-  <script src="js/screens/recipe.js"></script>
-  <script src="js/screens/lookup.js"></script>
-  <script src="js/screens/record.js"></script>
-  <script src="js/screens/shopping.js"></script>
-  <script src="js/screens/pet.js"></script>
-  <script src="js/screens/gacha.js"></script>
-  <script src="js/screens/collection.js"></script>
-  <script src="js/screens/rules.js"></script>
-  <script src="js/tutorial.js"></script>
-  <script src="js/app.js"></script>
+  <!-- ?v=数字：GitHub に反映するたびに数字を1つ上げる（スマホのブラウザが古いファイルを使い続けないように） -->
+  <script src="js/constants.js?v=3"></script>
+  <script src="js/dateUtils.js?v=3"></script>
+  <script src="js/htmlUtils.js?v=3"></script>
+  <script src="js/icons.js?v=3"></script>
+  <script src="js/foodMaster.js?v=3"></script>
+  <script src="js/storage.js?v=3"></script>
+  <script src="js/stats.js?v=3"></script>
+  <script src="js/sampleData.js?v=3"></script>
+  <script src="js/actions.js?v=3"></script>
+  <script src="js/toast.js?v=3"></script>
+  <script src="js/effects.js?v=3"></script>
+  <script src="js/receipt.js?v=3"></script>
+  <script src="js/charArt.js?v=3"></script>
+  <script src="js/game.js?v=3"></script>
+  <script src="js/pet.js?v=3"></script>
+  <script src="js/sheet.js?v=3"></script>
+  <script src="js/itemActions.js?v=3"></script>
+  <script src="js/screens/home.js?v=3"></script>
+  <script src="js/screens/detail.js?v=3"></script>
+  <script src="js/screens/register.js?v=3"></script>
+  <script src="js/screens/discardSheet.js?v=3"></script>
+  <script src="js/screens/recipe.js?v=3"></script>
+  <script src="js/screens/lookup.js?v=3"></script>
+  <script src="js/screens/record.js?v=3"></script>
+  <script src="js/screens/shopping.js?v=3"></script>
+  <script src="js/screens/pet.js?v=3"></script>
+  <script src="js/screens/gacha.js?v=3"></script>
+  <script src="js/screens/collection.js?v=3"></script>
+  <script src="js/screens/rules.js?v=3"></script>
+  <script src="js/tutorial.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -277,6 +277,7 @@ function positionTutorial() {
 
 // 「スキップ」と示す部分が重なる（近すぎる）か調べて、重なるなら下に移す
 const SKIP_CLEARANCE = 12;   // 示す部分とのあいだに、最低これだけあける（px）
+const SKIP_TOP_BAND = 80;     // 示す部分の上の端が「スキップの下の端＋これ」より上なら、スキップを下に移す（px）
 function avoidSkipOverlap(skip, targetRect) {
   if (!skip) return;
   skip.classList.remove('is-bottom');
@@ -284,7 +285,10 @@ function avoidSkipOverlap(skip, targetRect) {
   const c = SKIP_CLEARANCE;
   const overlaps = r.left < targetRect.right + c && r.right > targetRect.left - c
     && r.top < targetRect.bottom + c && r.bottom > targetRect.top - c;
-  if (overlaps) skip.classList.add('is-bottom');
+  // 示す部分が画面の上のほう（スキップと同じ高さのあたり）にあるときも、重なっていなくても下に移す
+  //   スマホでは文字の読み込みや画面上の切り欠き（ノッチ）で位置が少しずれることがあるので、余裕を持たせる
+  const inTopBand = targetRect.top < r.bottom + SKIP_TOP_BAND;
+  if (overlaps || inTopBand) skip.classList.add('is-bottom');
 }
 
 // ---- 進める ----
@@ -457,13 +461,16 @@ window.addEventListener('keydown', event => {
 }, true);
 
 window.addEventListener('resize', positionTutorial);
+// 文字（Web フォント）の読み込みが終わると、ボタンの大きさや位置が少し変わるので合わせ直す
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => positionTutorial());
+window.addEventListener('load', () => positionTutorial());
 window.addEventListener('scroll', positionTutorial, { passive: true });
 
 // ---- タブごとのひとことヒント ----
 //   「レシピ検索」「調べる」「買い物」「記録・図鑑」の上に1行（375px の幅で1行に収まる長さ）。× で閉じたら二度と出さない
 const TAB_TIPS = {
   recipe:   '食材を選ぶと、レシピを探せます',
-  lookup:   '食材と調べたいことを選んで検索します',
+  lookup:   '食材と調べたいことを選ぶだけ',
   shopping: '買ったらチェック →「冷蔵庫に登録」',
   record:   '使い切った・捨てた記録がたまります'
 };
