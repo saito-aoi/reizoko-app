@@ -226,6 +226,7 @@ function positionTutorial() {
   if (config.hidden) {
     dim.hidden = true;
     spot.hidden = true;
+    layer.querySelector('.tutorial-skip').classList.remove('is-bottom');
     return;
   }
   const target = config.target ? document.querySelector(config.target) : null;
@@ -234,6 +235,7 @@ function positionTutorial() {
     // 示す部分がない：画面全体を暗くして、吹き出しはまん中
     dim.hidden = false;
     spot.hidden = true;
+    layer.querySelector('.tutorial-skip').classList.remove('is-bottom');
     bubble.style.left = bubble.style.top = bubble.style.bottom = '';
     return;
   }
@@ -249,6 +251,8 @@ function positionTutorial() {
   spot.style.height = `${height}px`;
   // 小さいボタンは丸く、大きいカードは角を丸めて切り抜く
   spot.style.borderRadius = Math.min(width, height) < 96 ? '999px' : '28px';
+  // 「スキップ」が示す部分（「＋登録」など）に重なるときは、画面の下（タブの上）に移す。押しまちがえないように
+  avoidSkipOverlap(layer.querySelector('.tutorial-skip'), rect);
 
   // 吹き出し：示す部分が画面の上半分なら下に、下半分なら上に出す
   const margin = 16;
@@ -269,6 +273,18 @@ function positionTutorial() {
     bubble.style.top = '';
     bubble.style.bottom = `${window.innerHeight - rect.top + pad + gap}px`;
   }
+}
+
+// 「スキップ」と示す部分が重なる（近すぎる）か調べて、重なるなら下に移す
+const SKIP_CLEARANCE = 12;   // 示す部分とのあいだに、最低これだけあける（px）
+function avoidSkipOverlap(skip, targetRect) {
+  if (!skip) return;
+  skip.classList.remove('is-bottom');
+  const r = skip.getBoundingClientRect();
+  const c = SKIP_CLEARANCE;
+  const overlaps = r.left < targetRect.right + c && r.right > targetRect.left - c
+    && r.top < targetRect.bottom + c && r.bottom > targetRect.top - c;
+  if (overlaps) skip.classList.add('is-bottom');
 }
 
 // ---- 進める ----

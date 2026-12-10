@@ -1871,3 +1871,5 @@ h1.with-help .help-button { color: var(--sub); }
 .item-title .item-name { flex: 1 1 6em; min-width: 0; }
 .item-title .days-label { white-space: nowrap; }/* はじめて使うときのホーム：空の表示とパートナーのカードの間をあける */
 #home-list + .pet-card { margin-top: var(--space-3); }
+/* 「スキップ」が示す部分（「＋登録」など）に重なるときは、画面の下（タブの上）に移す（tutorial.js） */
+.tutorial-skip.is-bottom { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-height) + var(--tabbar-gap) * 2); }
