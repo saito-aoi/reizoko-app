@@ -1835,7 +1835,7 @@ h1.with-help .help-button { color: var(--sub); }
   margin-bottom: var(--space-3);
 }
 .tutorial-sheet-hint .tutorial-progress { margin: 0; background: var(--surface); flex-shrink: 0; }
-.tutorial-sheet-hint .tutorial-text { font-family: "Klee One", var(--font); font-size: var(--fs-md); }
+.tutorial-sheet-hint .tutorial-text { font-family: "Klee One", var(--font); font-size: 15px; }
 
 /* ルールブックの「チュートリアルをもう一度見る」 */
 .tutorial-replay { margin-bottom: var(--space-3); }
@@ -1873,3 +1873,5 @@ h1.with-help .help-button { color: var(--sub); }
 #home-list + .pet-card { margin-top: var(--space-3); }
 /* 「スキップ」が示す部分（「＋登録」など）に重なるときは、画面の下（タブの上）に移す（tutorial.js） */
 .tutorial-skip.is-bottom { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-height) + var(--tabbar-gap) * 2); }
+/* 右下も示す部分に重なるときは、左上に置く（tutorial.js） */
+.tutorial-skip.is-left { right: auto; left: max(var(--space-3), calc((100vw - var(--app-width)) / 2 + var(--space-3))); }

@@ -179,6 +179,7 @@ window.addEventListener('hashchange', () => {
     renderApp();
     window.scrollTo(0, 0);
     scrollToRuleChapter();   // ルールブックの章を指定して開いたときは、その章まで
+    scrollToTutorialTarget(); // チュートリアル中は、示す部分まで（tutorial.js）
     updateScrolledState();
   };
   if (!document.startViewTransition || prefersReducedMotion()) {

@@ -25,6 +25,7 @@ function undoFinish(id) {
 function finishAsUsed(id) {
   const item = markUsed(id);
   if (!item) return;
+  tutorialNotify('item-used', id);   // チュートリアル中なら、次は育成画面でごはんをあげる（tutorial.js）
   refreshAfterFinish();
   showToast(`${item.name}を使い切りました`, () => undoFinish(id), {
     label: '買い物リストに追加',
@@ -64,6 +65,7 @@ function finishAsWasted(id, reason) {
     if (after.level > before.level) announceWasteLevelUp(before.level);
     showToast(`${item.name}を捨てました`, () => undoFinish(id));
     playGameEvents(petEvents);
+    tutorialNotify('item-wasted', id);   // チュートリアル中なら、減った体力を示す（tutorial.js）
   }, streakBefore);
 }
 

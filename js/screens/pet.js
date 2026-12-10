@@ -309,6 +309,7 @@ ACTIONS['feed-pet'] = (data, element) => {
   if (events.length === 0) return;
   renderApp();
   playGameEvents(events, { fromRect: rect });
+  tutorialNotify('pet-fed', data.id);   // チュートリアル中なら、育ったことを示す（tutorial.js）
 };
 
 // 難易度を変える

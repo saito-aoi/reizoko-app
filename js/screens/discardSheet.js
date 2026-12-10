@@ -33,6 +33,7 @@ function renderDiscardSheet() {
 
   return `
     <div class="sheet-handle"></div>
+    ${discardState.demo ? '' : renderTutorialSheetHint()}
     <div class="discard-sheet ${discardState.intro ? 'intro' : ''}">
       <div class="discard-emoji">${escapeHtml(item.emoji)}</div>
       <h2 class="discard-title">${escapeHtml(item.name)}を捨てますか？</h2>
