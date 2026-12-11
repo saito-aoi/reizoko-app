@@ -1,0 +1,16 @@
+{
+  "name": "reizoko-app-video",
+  "private": true,
+  "type": "module",
+  "description": "紹介動画を作る道具（台本 → ナレーション → 撮影 → 編集）",
+  "scripts": {
+    "script": "node make_script_md.mjs",
+    "tts": "node tts.mjs",
+    "record": "node record.mjs",
+    "edit": "node edit.mjs",
+    "all": "node make_script_md.mjs && node tts.mjs && node record.mjs && node edit.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1"
+  }
+}

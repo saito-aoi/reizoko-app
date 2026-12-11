@@ -3,7 +3,8 @@
 // 食材詳細と、編集シート
 //   期限は「今の期限」1つだけを出す。決め方（パッケージの期限・開封日・冷凍した日）は折りたたみの中
 //   一番目立つボタンは「使い切った」「捨てた」。「開封した」「冷凍した」はその下に小さく
-//   「この食材を調べる」「編集」は右上の「…」メニュー。日付の修正は「編集」の中だけでできる
+//   「開封した」「冷凍した」は確認シートを開き、日付と期限を選んでから決める（目安が最初に入っている）
+//   「この食材を調べる」「編集」は右上の「…」メニュー。あとからの日付の修正は「編集」でできる
 // =============================================
 
 // 食材詳細の画面全体
@@ -60,8 +61,8 @@ function renderCurrentExpiry(item) {
 function renderExpiryBasis(item) {
   const source = getManagedExpiryInfo(item).source;
   const packageExpiry = item.frozenAt ? item.originalExpiresAt : item.expiresAt;
-  const openedGuide = item.openedShelfDays != null ? `（開封後の目安：${formatDuration(item.openedShelfDays)}）` : '';
-  const sourceLabel = { package: 'パッケージの期限', opened: '開封日＋開封後の目安', frozen: '冷凍した日＋冷凍で延ばす日数' }[source] || 'なし';
+  const openedGuide = item.openedAt && item.openedShelfDays != null ? `（開封後の期限 ${formatMonthDay(addDays(item.openedAt, item.openedShelfDays))}）` : '';
+  const sourceLabel = { package: 'パッケージの期限', opened: '開封後の期限', frozen: '冷凍後の期限' }[source] || 'なし';
   return `
     <details class="card expiry-basis">
       <summary>期限の決め方</summary>
@@ -86,7 +87,7 @@ function renderDetailActions(item) {
   }
 
   const small = [];
-  if (!item.openedAt && item.openedShelfDays != null) {
+  if (!item.openedAt) {
     small.push(`<button class="small-action with-icon" data-action="mark-opened" data-id="${item.id}">${icon('package-open', 16)}開封した</button>`);
   }
   if (canFreeze(item)) {
@@ -233,18 +234,111 @@ function updateWithUndo(id, changeFn, fields, message) {
 
 const FREEZE_FIELDS = ['storage', 'expiresAt', 'frozenAt', 'originalExpiresAt', 'originalStorage'];
 
-// 「開封した」：開封日に今日を入れ、期限がどう変わったかを短く知らせる
-//   例：「開封したので、期限を12/14に早めました（開封後の目安：約1か月）」／パッケージの期限のほうが早ければ「期限は変わりません」
+// ---- 「開封した」「冷凍した」の確認シート ----
+//   日付（開封した日・冷凍した日）と、そのあとの期限を選んでから決める。
+//   最初は「今日」と「目安の日数」が入っている。目安はこのアプリで決めた日数なので、
+//   小さな「ネットで調べる」から調べて、自分で変えられるようにしている
+
+// 選べる日数のボタン（目安のボタンは、この前に足す）
+const EXPIRY_SHEET_PRESETS = {
+  open:   [{ label: '3日', days: 3 }, { label: '1週間', days: 7 }, { label: '1か月', days: 30 }],
+  freeze: [{ label: '2週間', days: 14 }, { label: '1か月', days: 30 }, { label: '2か月', days: 60 }]
+};
+
+// 開いている確認シートの状態 { id, mode: 'open'／'freeze', start: 日付, expiry: 期限（空欄は ''）, suggestDays: 目安の日数 }
+let expirySheet = null;
+
+// 確認シートを開く
+function openExpirySheet(id, mode) {
+  const item = findItem(id);
+  if (!item) return;
+  const suggestDays = mode === 'open' ? item.openedShelfDays : FREEZE_EXTENSION_DAYS[item.category];
+  const start = today();
+  expirySheet = { id, mode, start, expiry: suggestDays != null ? addDays(start, suggestDays) : '', suggestDays };
+  openSheet(renderExpirySheet());
+}
+
+// 確認シートの中身
+function renderExpirySheet() {
+  const sheet = expirySheet;
+  const item = findItem(sheet.id);
+  const isOpen = sheet.mode === 'open';
+  const frozenNow = isOpen && item.frozenAt; // 冷凍中に開封しても、期限は冷凍後の期限のまま
+
+  // 日数のボタン：「目安」を先頭に。同じ日数のボタンは1つにする
+  const presets = [
+    ...(sheet.suggestDays != null ? [{ label: `目安 ${formatDuration(sheet.suggestDays)}`, days: sheet.suggestDays }] : []),
+    ...EXPIRY_SHEET_PRESETS[sheet.mode].filter(preset => preset.days !== sheet.suggestDays)
+  ];
+  const presetButtons = presets.map(preset => {
+    const active = sheet.expiry === addDays(sheet.start, preset.days);
+    return `<button type="button" class="chip ${active ? 'active' : ''}" data-action="expiry-sheet-preset" data-days="${preset.days}">${preset.label}</button>`;
+  }).join('');
+
+  // 期限についての一言（パッケージの期限のほうが早い・空欄）
+  let note = '';
+  if (frozenNow) {
+    note = '冷凍中は、冷凍後の期限で管理します。開封しても今の期限は変わりません。';
+  } else if (isOpen && !sheet.expiry) {
+    note = '空欄のときは、開封しても期限は変わりません。';
+  } else if (isOpen && item.expiresAt && sheet.expiry > item.expiresAt) {
+    note = `パッケージの期限（${formatShortDate(item.expiresAt)}）のほうが早いので、今の期限は${formatShortDate(item.expiresAt)}のままです。`;
+  }
+
+  const guide = sheet.suggestDays != null
+    ? '「目安」は、このアプリで決めた日数です。'
+    : 'この食材には、アプリの目安がありません。';
+
+  return `
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>${escapeHtml(item.name)}を${isOpen ? '開封' : '冷凍'}</h2>
+      <button class="close-button" data-action="close-sheet" aria-label="閉じる">${icon('x', 22)}</button>
+    </div>
+    <form class="form-grid" id="expiry-sheet-form">
+      <label class="full">${isOpen ? '開封した日' : '冷凍した日'}
+        <input class="text-input" name="start" type="date" min="${item.purchasedAt || ''}" max="${today()}" value="${sheet.start}" data-change="expiry-sheet-start"></label>
+      ${frozenNow ? '' : `
+      <div class="full expiry-sheet-expiry">
+        <label>${isOpen ? '開封後の期限' : '冷凍後の期限'}
+          <input class="text-input" name="expiry" type="date" min="${addDays(sheet.start, 1)}" value="${sheet.expiry}" data-change="expiry-sheet-expiry"></label>
+        <div class="preset-row">${presetButtons}</div>
+        <p class="expiry-guide text-sub small">${guide}
+          <button type="button" class="link-button small-link" data-action="expiry-sheet-search">${icon('search', 14)}ネットで調べる${icon('arrow-up-right', 14)}</button></p>
+      </div>`}
+    </form>
+    ${note ? `<p class="note-box small">${note}</p>` : ''}
+    <div class="form-error" id="expiry-sheet-error"></div>
+    <button class="primary-button wide with-icon" data-action="expiry-sheet-confirm">${icon(isOpen ? 'package-open' : 'snowflake', 18)}${isOpen ? '開封した' : '冷凍する'}</button>`;
+}
+
+// 確認シートを描き直す
+function refreshExpirySheet() {
+  if (expirySheet) setSheetContent(renderExpirySheet());
+}
+
+// 日付が決められるか確かめる（問題があればメッセージ、なければ null）
+function checkExpirySheet(item) {
+  const { mode, start, expiry } = expirySheet;
+  const startName = mode === 'open' ? '開封した日' : '冷凍した日';
+  if (!start) return `${startName}を入れてください`;
+  if (start > today()) return `${startName}に未来の日付は入れられません`;
+  if (item.purchasedAt && start < item.purchasedAt) return `${startName}は購入日（${formatMonthDay(item.purchasedAt)}）より前にできません`;
+  if (mode === 'freeze' && !expiry) return '冷凍後の期限を入れてください';
+  if (expiry && expiry <= start) return `期限は${startName}より後の日付にしてください`;
+  return null;
+}
+
+// 「開封した」：期限がどう変わったかを短く知らせる
 function openedMessage(item, before) {
   const oldExpiry = getManagedExpiry(before);
   const newExpiry = getManagedExpiry(item);
-  const guide = `（開封後の目安：${formatDuration(item.openedShelfDays)}）`;
   if (newExpiry && newExpiry !== oldExpiry) {
-    return oldExpiry
-      ? `開封したので、期限を${formatShortDate(newExpiry)}に早めました${guide}`
-      : `開封したので、期限を${formatShortDate(newExpiry)}にしました${guide}`;
+    return oldExpiry && newExpiry < oldExpiry
+      ? `開封したので、期限を${formatShortDate(newExpiry)}に早めました`
+      : `開封したので、期限を${formatShortDate(newExpiry)}にしました`;
   }
-  return '開封しました。パッケージの期限のほうが早いので、期限は変わりません';
+  return '開封しました。今の期限は変わりません';
 }
 
 // 「冷凍した」：例「冷凍したので、期限を1/10まで延ばしました」
@@ -256,9 +350,57 @@ function frozenMessage(item, before) {
     : `冷凍したので、期限を${formatShortDate(newExpiry)}にしました`;
 }
 
-ACTIONS['mark-opened'] = data => updateWithUndo(data.id, markOpened, ['openedAt'], openedMessage);
+ACTIONS['mark-opened'] = data => openExpirySheet(data.id, 'open');
+ACTIONS['freeze'] = data => openExpirySheet(data.id, 'freeze');
 
-ACTIONS['freeze'] = data => updateWithUndo(data.id, freezeItem, FREEZE_FIELDS, frozenMessage);
+// 日数のボタン：選んだ日（開封した日・冷凍した日）＋日数を期限にする
+ACTIONS['expiry-sheet-preset'] = data => {
+  expirySheet.expiry = addDays(expirySheet.start, Number(data.days));
+  refreshExpirySheet();
+};
+
+// 開封した日・冷凍した日を変えたら、期限も同じ日数だけずらす（選んだ長さはそのまま）
+CHANGE_HANDLERS['expiry-sheet-start'] = value => {
+  if (!value) return;
+  if (expirySheet.expiry) {
+    expirySheet.expiry = addDays(value, diffDays(expirySheet.start, expirySheet.expiry));
+  }
+  expirySheet.start = value;
+  refreshExpirySheet();
+};
+
+CHANGE_HANDLERS['expiry-sheet-expiry'] = value => {
+  expirySheet.expiry = value;
+  refreshExpirySheet();
+};
+
+// 「ネットで調べる」：Google の検索結果を新しいタブで開く（例：「牛乳 開封後の日持ち」）
+ACTIONS['expiry-sheet-search'] = () => {
+  const item = findItem(expirySheet.id);
+  const word = `${item.name} ${expirySheet.mode === 'open' ? '開封後の日持ち' : '冷凍 保存期間'}`;
+  window.open(GOOGLE_SEARCH_URL + encodeURIComponent(word), '_blank', 'noopener');
+};
+
+// 「開封した」「冷凍する」：選んだ日付で決めて、「元に戻す」付きで知らせる
+ACTIONS['expiry-sheet-confirm'] = () => {
+  const item = findItem(expirySheet.id);
+  if (!item) return closeSheet();
+  const error = checkExpirySheet(item);
+  if (error) {
+    document.getElementById('expiry-sheet-error').textContent = error;
+    return;
+  }
+  const { id, mode, start, expiry } = expirySheet;
+  expirySheet = null;
+  closeSheet();
+  if (mode === 'open') {
+    // 冷凍中は開封後の日数を変えない（期限は冷凍後の期限のまま）
+    const shelfDays = item.frozenAt ? undefined : (expiry ? diffDays(start, expiry) : null);
+    updateWithUndo(id, itemId => markOpened(itemId, start, shelfDays), ['openedAt', 'openedShelfDays'], openedMessage);
+  } else {
+    updateWithUndo(id, itemId => freezeItem(itemId, start, expiry), FREEZE_FIELDS, frozenMessage);
+  }
+};
 
 // 「冷凍をやめる」：保存場所と期限を元に戻す
 ACTIONS['unfreeze'] = data =>
@@ -277,4 +419,5 @@ document.addEventListener('submit', event => {
     event.preventDefault();
     saveEditForm();
   }
+  if (event.target.id === 'expiry-sheet-form') event.preventDefault();
 });

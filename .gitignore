@@ -7,6 +7,15 @@
 !/index.html
 !/README.md
 !/.gitignore
+!/video/
+
+# 紹介動画（video/）：台本・手順・道具のファイルは上げる。動画・音声・音楽・録画のフレームは大きいので上げない
+/video/app_intro.mp4
+/video/*.mp4
+/video/out/
+/video/audio/
+/video/bgm/
+/video/node_modules/
 
 # 念のため、名前でも対象外にしておく（上の設定だけでも入りません）
 claude_code_prompt.md

@@ -1,0 +1,63 @@
+/* =============================================
+   stage.css：紹介動画の撮影ページの見た目
+   色と字体はアプリ（css/style.css）に合わせる：背景 #F2F3EF・緑 #0A7A53・Noto Sans JP
+   ============================================= */
+:root {
+  --bg: #F2F3EF;
+  --bg-2: #E3EBE4;
+  --text: #191E1B;
+  --sub: #545B56;
+  --green: #0A7A53;
+  --green-soft: #DCEFE5;
+  --font: "Inter", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); font-family: var(--font); color: var(--text); }
+
+#stage {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #FFFFFF 0%, var(--bg) 45%, var(--bg-2) 100%);
+}
+
+/* 左の見出し */
+#side { position: absolute; left: 130px; top: 360px; width: 600px; opacity: 0; transition: opacity .5s; }
+#side.show { opacity: 1; }
+#side-title { font-size: 54px; font-weight: 800; line-height: 1.2; letter-spacing: .02em; }
+#side-sub { margin-top: 20px; font-size: 30px; font-weight: 500; color: var(--sub); line-height: 1.5; }
+
+/* スマホ（幅 390 × 高さ 844） */
+#phone-wrap { position: absolute; left: 50%; top: 56px; width: 414px; height: 868px; margin-left: -207px; transition: transform .7s cubic-bezier(.22,1,.36,1); transform-origin: 50% 50%; }
+#phone { width: 414px; height: 868px; padding: 12px; border-radius: 56px; background: #1B1F1D; box-shadow: 0 30px 80px -20px rgba(25,30,27,.45), 0 0 0 2px #2C322E inset; }
+#app { display: block; width: 390px; height: 844px; border: 0; border-radius: 44px; background: var(--bg); }
+
+/* 左上の機能名 */
+#chapter { position: absolute; left: 48px; top: 40px; display: flex; align-items: center; gap: 14px; padding: 12px 26px 12px 20px; border-radius: 999px; background: rgba(255,255,255,.9); box-shadow: 0 6px 20px -8px rgba(25,30,27,.25); font-size: 28px; font-weight: 700; }
+#chapter .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--green); }
+
+/* 字幕（1行） */
+#caption {
+  position: absolute; z-index: 10;   /* 見出しのカードの上にも出す */ left: 50%; bottom: 44px; transform: translateX(-50%);
+  max-width: 1500px; padding: 14px 40px; border-radius: 18px;
+  background: rgba(25, 30, 27, .82); color: #fff;
+  font-size: 46px; font-weight: 700; line-height: 1.35; letter-spacing: .03em; white-space: nowrap;
+}
+
+/* 大事な場所を囲む枠 */
+#focus { position: absolute; border: 6px solid var(--green); border-radius: 22px; box-shadow: 0 0 0 9999px rgba(25,30,27,.0), 0 0 30px rgba(10,122,83,.55); pointer-events: none; transition: all .35s cubic-bezier(.22,1,.36,1); animation: focus-pulse 1.2s ease-in-out infinite; }
+@keyframes focus-pulse { 50% { box-shadow: 0 0 0 9999px rgba(25,30,27,0), 0 0 44px rgba(10,122,83,.85); } }
+
+/* タップの印（丸く広がる） */
+#ripples { position: absolute; inset: 0; pointer-events: none; }
+.ripple { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: rgba(10,122,83,.35); border: 4px solid rgba(10,122,83,.9); animation: ripple .75s ease-out forwards; }
+@keyframes ripple { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
+/* 画面いっぱいの見出し */
+#card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(160deg, #0A7A53 0%, #0B5F43 100%); color: #fff; opacity: 0; transition: opacity .45s; }
+#card.show { opacity: 1; }
+#card-icon { font-size: 120px; line-height: 1; margin-bottom: 30px; }
+#card-title { font-size: 96px; font-weight: 800; letter-spacing: .04em; }
+#card-sub { margin-top: 26px; font-size: 44px; font-weight: 500; opacity: .92; }
+#card-extra { margin-top: 48px; font-size: 32px; font-weight: 500; line-height: 1.7; opacity: .95; }
+#card-extra .url { display: inline-block; margin-top: 8px; padding: 10px 28px; border-radius: 999px; background: rgba(255,255,255,.16); font-family: "Inter", sans-serif; font-weight: 600; letter-spacing: .01em; }
+#card.credits #card-title { font-size: 56px; }
+#card.credits #card-extra { font-size: 30px; text-align: left; }

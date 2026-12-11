@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>紹介動画の撮影ページ</title>
+  <!-- 1920×1080 の画面のまん中にスマホの大きさでアプリを出し、上に見出し・字幕・タップの印を重ねる。
+       record.mjs が開いて自動で操作する（ふつうのブラウザで開くと、そのまま再生が始まる） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="stage.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- 左：今のシーンの見出し -->
+    <aside id="side">
+      <div id="side-title"></div>
+      <div id="side-sub"></div>
+    </aside>
+
+    <!-- まん中：スマホ -->
+    <div id="phone-wrap">
+      <div id="phone">
+        <iframe id="app" title="アプリ" src="../index.html"></iframe>
+      </div>
+    </div>
+
+    <!-- 重ねるもの -->
+    <div id="chapter" hidden><span class="dot"></span><span id="chapter-text"></span></div>
+    <div id="focus" hidden></div>
+    <div id="ripples"></div>
+    <div id="caption" hidden></div>
+    <div id="card" hidden>
+      <div id="card-icon">🧊</div>
+      <div id="card-title"></div>
+      <div id="card-sub"></div>
+      <div id="card-extra"></div>
+    </div>
+  </div>
+  <script type="module" src="stage.js"></script>
+</body>
+</html>

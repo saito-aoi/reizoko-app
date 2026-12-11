@@ -132,9 +132,12 @@ function restoreToActive(id) {
   return updateItem(id, { status: STATUS.active, finishedAt: null, discardReason: null });
 }
 
-// 「開封した」：開封日に今日を入れる
-function markOpened(id) {
-  return updateItem(id, { openedAt: today() });
+// 「開封した」：開封日と開封後の日数を入れる（確認シートで選んだ値。省略したら今日・食材の目安のまま）
+//   shelfDays が null なら、開封しても期限は変えない
+function markOpened(id, openedAt = today(), shelfDays) {
+  const changes = { openedAt };
+  if (shelfDays !== undefined) changes.openedShelfDays = shelfDays;
+  return updateItem(id, changes);
 }
 
 // ---- 最近のレシピ検索 ----
@@ -250,16 +253,17 @@ function canFreeze(item) {
     && !(daysLeft !== null && daysLeft < 0);
 }
 
-// 「冷凍した」：元の期限と保存場所を残して、期限を「冷凍した日＋延長日数」にする
-function freezeItem(id) {
+// 「冷凍した」：元の期限と保存場所を残して、期限を冷凍後の期限にする
+//   frozenAt・expiresAt は確認シートで選んだ日付。省略したら「今日」と「今日＋ジャンルの延長日数（目安）」
+function freezeItem(id, frozenAt = today(), expiresAt) {
   const item = findItem(id);
   if (!item || !canFreeze(item)) return null;
   return updateItem(id, {
     storage: 'freezer',
-    frozenAt: today(),
+    frozenAt: frozenAt,
     originalExpiresAt: item.expiresAt,
     originalStorage: item.storage,
-    expiresAt: addDays(today(), FREEZE_EXTENSION_DAYS[item.category])
+    expiresAt: expiresAt || addDays(frozenAt, FREEZE_EXTENSION_DAYS[item.category])
   });
 }
 

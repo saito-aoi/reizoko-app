@@ -1875,3 +1875,13 @@ h1.with-help .help-button { color: var(--sub); }
 .tutorial-skip.is-bottom { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-height) + var(--tabbar-gap) * 2); }
 /* 右下も示す部分に重なるときは、左上に置く（tutorial.js） */
 .tutorial-skip.is-left { right: auto; left: max(var(--space-3), calc((100vw - var(--app-width)) / 2 + var(--space-3))); }
+/* 記録の月の切り替え：スマホの幅でも「12月」が2行に折れないように */
+.month-switch { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 400px) {
+  .record-header h1 { font-size: var(--fs-lg); }   /* 「12月のふりかえり」が2行に折れないように */
+}
+/* 「開封した」「冷凍した」の確認シート（detail.js）：期限の入力・日数のボタン・小さな「ネットで調べる」 */
+.expiry-sheet-expiry { display: flex; flex-direction: column; gap: var(--space-2); }
+.expiry-guide { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-1); margin: 0; }
+.link-button.small-link { gap: 2px; padding: 0 var(--space-1); font-size: var(--fs-xs); }
+#expiry-sheet-form + .note-box { margin: var(--space-3) 0 0; }

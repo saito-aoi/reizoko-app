@@ -91,18 +91,20 @@ function renderRulesExpiry() {
     </ul>
     <h3>開封したとき</h3>
     <ul class="rule-list">
-      <li>「開封日＋開封後の目安」と「パッケージの期限」の<strong>早いほう</strong>が、今の期限になります。</li>
+      <li>「開封した」を押すと、開封した日と開封後の期限を選ぶ画面が出ます。最初は「今日」と「今日＋開封後の目安」が入っていて、日付や日数のボタンで変えられます。</li>
+      <li>「開封後の期限」と「パッケージの期限」の<strong>早いほう</strong>が、今の期限になります。</li>
       <li>パッケージの期限のほうが早ければ、開封しても期限は変わりません。</li>
-      <li>開封後の目安：${openedFoods.map(food => `${food.name} ${formatDuration(food.openedShelfDays)}`).join('・')}</li>
+      <li>アプリの開封後の目安：${openedFoods.map(food => `${food.name} ${formatDuration(food.openedShelfDays)}`).join('・')}</li>
     </ul>
     <h3>冷凍したとき</h3>
     <ul class="rule-list">
-      <li>「冷凍した日＋ジャンルごとの日数」が、今の期限になります。冷凍中は、開封後の目安は使いません。</li>
+      <li>「冷凍した」を押すと、冷凍した日と冷凍後の期限を選ぶ画面が出ます。最初は「今日」と「今日＋ジャンルごとの目安の日数」が入っていて、変えられます。</li>
+      <li>冷凍後の期限が、今の期限になります。冷凍中は、開封後の期限は使いません。</li>
       <li>期限切れの食材は冷凍できません（今日までの食材は冷凍できます）。</li>
       <li>「冷凍をやめる」を押すと、冷凍する前の期限と保存場所に戻ります。</li>
     </ul>
-    ${ruleTable(CATEGORIES.map(c => [c, FREEZE_EXTENSION_DAYS[c] == null ? '冷凍できません' : `冷凍した日＋${FREEZE_EXTENSION_DAYS[c]}日`]), ['ジャンル', '冷凍したときの期限'])}
-    <p class="text-sub small">日付（パッケージの期限・開封日など）を直すときは、食材詳細の右上「…」→「編集」から。日数はどれも目安です。パッケージの表示と、食材の状態を優先してください。</p>`;
+    ${ruleTable(CATEGORIES.map(c => [c, FREEZE_EXTENSION_DAYS[c] == null ? '冷凍できません' : `冷凍した日＋${FREEZE_EXTENSION_DAYS[c]}日`]), ['ジャンル', '冷凍したときの期限（目安）'])}
+    <p class="text-sub small">日付（パッケージの期限・開封日など）を直すときは、食材詳細の右上「…」→「編集」から。日数はどれも目安です。開封・冷凍の画面の小さな「ネットで調べる」から、その食材の日持ちを調べられます。パッケージの表示と、食材の状態を優先してください。</p>`;
 }
 
 // ---- 3. 色とラベルの意味 ----
